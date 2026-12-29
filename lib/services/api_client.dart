@@ -75,8 +75,6 @@ class ApiClient {
         return ApiException('Server xatosi ($status).', statusCode: status);
       case DioExceptionType.unknown:
         return ApiException(e.message ?? 'Noma’lum tarmoq xatosi.', statusCode: status);
-      default:
-        return ApiException(e.message ?? 'Tarmoq xatosi yuz berdi.', statusCode: status);
     }
   }
 
@@ -103,16 +101,16 @@ class ApiClient {
     }
   }
 
-  Future> checkServerReady() async {
+  Future<Map<String, dynamic>> checkServerReady() async {
     try {
-      final res = await _getWithRetry>('/readyz', maxRetries: 1);
+      final res = await _getWithRetry<Map<String, dynamic>>('/readyz', maxRetries: 1);
       return res.data ?? {'status': 'ok'};
     } on DioException catch (e) {
       throw _mapError(e);
     }
   }
 
-  Future> uploadVideo({
+  Future<Map<String, dynamic>> uploadVideo({
     required String filePath,
     required String fileName,
     void Function(int sent, int total)? onSendProgress,
@@ -121,7 +119,7 @@ class ApiClient {
       final form = FormData.fromMap({
         'file': await MultipartFile.fromFile(filePath, filename: fileName),
       });
-      final res = await _dio.post>(
+      final res = await _dio.post<Map<String, dynamic>>(
         '/api/videos/upload',
         data: form,
         onSendProgress: onSendProgress,
@@ -132,9 +130,9 @@ class ApiClient {
     }
   }
 
-  Future> startAnalysis(String videoId) async {
+  Future<Map<String, dynamic>> startAnalysis(String videoId) async {
     try {
-      final res = await _dio.post>(
+      final res = await _dio.post<Map<String, dynamic>>(
         '/api/analysis/start',
         data: {'video_id': videoId},
       );
@@ -144,22 +142,22 @@ class ApiClient {
     }
   }
 
-  Future> getAnalysisJob(String jobId) async {
+  Future<Map<String, dynamic>> getAnalysisJob(String jobId) async {
     try {
-      final res = await _getWithRetry>('/api/analysis/$jobId');
+      final res = await _getWithRetry<Map<String, dynamic>>('/api/analysis/$jobId');
       return res.data ?? {};
     } on DioException catch (e) {
       throw _mapError(e);
     }
   }
 
-  Future> parseMotionPrompt({
+  Future<Map<String, dynamic>> parseMotionPrompt({
     required String prompt,
     String? videoId,
     String? eventId,
   }) async {
     try {
-      final res = await _dio.post>(
+      final res = await _dio.post<Map<String, dynamic>>(
         '/api/motion/parse',
         data: {
           'prompt': prompt,
@@ -173,7 +171,7 @@ class ApiClient {
     }
   }
 
-  Future> startExport({
+  Future<Map<String, dynamic>> startExport({
     required String videoId,
     required double clipStartSec,
     required double clipEndSec,
@@ -183,7 +181,7 @@ class ApiClient {
     Map<String, dynamic>? motionSpec,
   }) async {
     try {
-      final res = await _dio.post>(
+      final res = await _dio.post<Map<String, dynamic>>(
         '/api/exports/start',
         data: {
           'video_id': videoId,
@@ -201,9 +199,9 @@ class ApiClient {
     }
   }
 
-  Future> getExportJob(String jobId) async {
+  Future<Map<String, dynamic>> getExportJob(String jobId) async {
     try {
-      final res = await _getWithRetry>('/api/exports/$jobId');
+      final res = await _getWithRetry<Map<String, dynamic>>('/api/exports/$jobId');
       return res.data ?? {};
     } on DioException catch (e) {
       throw _mapError(e);
