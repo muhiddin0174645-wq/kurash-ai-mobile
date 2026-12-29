@@ -56,9 +56,21 @@ jobs:
         env:
           API_BASE_URL: ${{ inputs.api_base_url || 'https://api.example.com' }}
         run: |
+          set -o pipefail
           flutter build apk --release --split-per-abi \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=APP_VERSION="1.0.0"
+            --dart-define=APP_VERSION="1.0.0" 2>&1 | tee build.log
+
+      - name: Show build error
+        if: failure()
+        run: |
+          if [ -f build.log ]; then
+            MSG=$(grep -A25 -E "What went wrong|Missing class|^e: |ERROR:|FAILURE" build.log | head -60)
+            [ -z "$MSG" ] && MSG=$(tail -40 build.log)
+            MSG="${MSG//'%'/'%25'}"
+            MSG="${MSG//$'\n'/'%0A'}"
+            echo "::error title=APK build::$MSG"
+          fi
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v6
